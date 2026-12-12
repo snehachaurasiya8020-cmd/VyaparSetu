@@ -680,6 +680,30 @@
       try {
         window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (_) {}
+      fetch("/api/state", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(state)
+      }).catch(() => {});
+    }
+
+    async function loadStateFromApi() {
+      try {
+        const response = await fetch("/api/state");
+        if (response.ok) {
+          const apiState = await response.json();
+          if (apiState) {
+            state = Object.assign(cloneDefault(), apiState);
+            memoryFallback = JSON.parse(JSON.stringify(state));
+            try {
+              window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (_) {}
+          } else {
+            saveState();
+          }
+        }
+      } catch (_) {}
+      renderAll();
     }
 
     function formatINR(num) {
@@ -1096,6 +1120,7 @@
       try {
         window.localStorage.removeItem(STORAGE_KEY);
       } catch (_) {}
+      saveState();
       renderAll();
     }
 
@@ -1266,7 +1291,7 @@
       chatBox.scrollTop = chatBox.scrollHeight;
     }
 
-    renderAll();
+    loadStateFromApi();
   </script>
 </body>
 </html>
