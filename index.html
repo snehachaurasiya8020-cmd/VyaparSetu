@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VyaparSetu — Local Shop Credit, Stock & AI Khata Manager</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-2: #eef2f7;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #dbe3ee;
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --primary-soft: #ccfbf1;
+      --accent: #d97706;
+      --accent-soft: #fef3c7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --success: #15803d;
+      --success-soft: #dcfce7;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1220;
+      --surface: #131c2e;
+      --surface-2: #1b2840;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #283652;
+      --primary: #2dd4bf;
+      --primary-hover: #14b8a6;
+      --primary-soft: rgba(45, 212, 191, 0.14);
+      --accent: #fbbf24;
+      --accent-soft: rgba(251, 191, 36, 0.15);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.16);
+      --success: #4ade80;
+      --success-soft: rgba(74, 222, 128, 0.15);
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+    }
+
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: var(--primary);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: 0.5px;
+    }
+
+    [data-theme="dark"] .brand-logo {
+      color: #06201c;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      background: var(--surface-2);
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--surface-2);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    [data-theme="dark"] .btn-primary {
+      color: #06201c;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-danger {
+      color: var(--danger);
+      border-color: transparent;
+      background: var(--danger-soft);
+    }
+
+    .btn-sm {
+      padding: 5px 9px;
+      font-size: 12px;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px 16px 40px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .pill-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .pill {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pill.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    [data-theme="dark"] .pill.active {
+      color: #06201c;
+    }
+
+    .banner-grid {
+      display: grid;
+      grid-template-columns: 150px 1fr;
+      gap: 14px;
+      align-items: center;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 640px) {
+      .banner-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .banner-media {
+      width: 100%;
+      height: 100px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .banner-media img,
+    .banner-media svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 720px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .kpi-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-label {
+      font-size: 12.5px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .kpi-val {
+      font-size: 24px;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .two-col {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    .list-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: var(--surface-2);
+      margin-bottom: 8px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .badge-due {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .badge-paid {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .badge-low {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0 10px;
+    }
+
+    .chat-box {
+      max-height: 220px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .msg {
+      padding: 8px 11px;
+      border-radius: 10px;
+      font-size: 13px;
+      max-width: 90%;
+    }
+
+    .msg-user {
+      align-self: flex-end;
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    [data-theme="dark"] .msg-user {
+      color: #06201c;
+    }
+
+    .msg-ai {
+      align-self: flex-start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo">VS</div>
+        <div>
+          <div class="brand-title" id="t-brandTitle">VyaparSetu</div>
+          <div class="brand-sub" id="t-brandSub">Local Shop Credit, Stock & AI Khata Manager</div>
+        </div>
+      </div>
+      <div class="controls-row">
+        <div class="seg-group" role="group" aria-label="Language">
+          <button class="seg-btn active" data-lang="en" onclick="setLang('en')">English</button>
+          <button class="seg-btn" data-lang="hi_en" onclick="setLang('hi_en')">Hinglish</button>
+          <button class="seg-btn" data-lang="hi" onclick="setLang('hi')">हिंदी</button>
+        </div>
+        <button class="btn btn-sm" onclick="toggleTheme()" id="themeBtn">Dark</button>
+        <button class="btn btn-sm" onclick="exportJson()">Export JSON</button>
+        <button class="btn btn-sm" onclick="document.getElementById('importFile').click()">Import JSON</button>
+        <input type="file" id="importFile" accept=".json" class="hidden" onchange="importJson(event)" />
+        <button class="btn btn-sm btn-danger" onclick="resetAllData()">Reset</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <div class="section-head">
+        <h2 class="section-title" id="t-shopsHeading">Shops & Businesses</h2>
+        <div class="controls-row">
+          <button class="btn btn-sm btn-primary" onclick="addShop()">+ Add Business</button>
+          <button class="btn btn-sm" id="renameShopBtn" onclick="renameActiveShop()">Rename</button>
+          <button class="btn btn-sm btn-danger" id="deleteShopBtn" onclick="deleteActiveShop()">Delete</button>
+        </div>
+      </div>
+      <div class="pill-bar" id="shopPills"></div>
+
+      <div class="banner-grid">
+        <div class="banner-media" id="shopBannerVisual"></div>
+        <div>
+          <div style="font-weight:700;font-size:14px;" id="activeShopTitle">All Shops</div>
+          <div class="muted" id="activeShopMeta">Consolidated view across all shops</div>
+          <div class="controls-row" style="margin-top:8px;">
+            <button class="btn btn-sm" onclick="document.getElementById('logoFileInput').click()">Upload Logo</button>
+            <input type="file" id="logoFileInput" accept="image/*" class="hidden" onchange="uploadShopLogo(event)" />
+            <button class="btn btn-sm" onclick="setShopLogoUrl()">Set Image URL</button>
+            <button class="btn btn-sm" onclick="resetShopLogo()">Reset Visual</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <h2 class="section-title" id="t-brandFilterHeading">Supplier / Company Filter</h2>
+        <div class="controls-row">
+          <button class="btn btn-sm" onclick="addCompany()">+ Add Company</button>
+          <button class="btn btn-sm" id="renameCompanyBtn" onclick="renameActiveCompany()">Rename</button>
+          <button class="btn btn-sm btn-danger" id="deleteCompanyBtn" onclick="deleteActiveCompany()">Delete</button>
+        </div>
+      </div>
+      <div class="pill-bar" id="companyPills"></div>
+    </section>
+
+    <section class="kpi-grid">
+      <div class="kpi-box">
+        <div class="kpi-label" id="t-kpiGiven">Total Given (Udhar)</div>
+        <div class="kpi-val" id="kpiGiven">₹0</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label" id="t-kpiCollected">Total Collected</div>
+        <div class="kpi-val" id="kpiCollected">₹0</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label" id="t-kpiDue">Net Outstanding</div>
+        <div class="kpi-val" id="kpiDue">₹0</div>
+      </div>
+    </section>
+
+    <div class="two-col">
+      <section class="card">
+        <div class="section-head">
+          <h2 class="section-title" id="t-udharHeading">Customer Udhar Ledger</h2>
+        </div>
+        <form class="form-row" onsubmit="handleAddUdhar(event)">
+          <input type="text" id="custName" placeholder="Customer name" required />
+          <input type="number" id="custAmount" placeholder="Amount (₹)" min="1" step="any" required />
+          <input type="text" id="custNote" placeholder="Items / Note" />
+          <button type="submit" class="btn btn-primary" id="t-addUdharBtn">Add Udhar</button>
+        </form>
+        <div id="udharList"></div>
+      </section>
+
+      <section class="card">
+        <div class="section-head">
+          <h2 class="section-title" id="t-stockHeading">Shop Item Catalog</h2>
+        </div>
+        <form class="form-row" onsubmit="handleAddItem(event)">
+          <input type="text" id="itemName" placeholder="Item name" required />
+          <input type="number" id="itemPrice" placeholder="Price (₹)" min="0" step="any" required />
+          <input type="number" id="itemQty" placeholder="Stock qty" min="0" step="1" required />
+          <button type="submit" class="btn btn-primary" id="t-addItemBtn">Add Item</button>
+        </form>
+        <div id="itemList"></div>
+      </section>
+    </div>
+
+    <div class="two-col">
+      <section class="card">
+        <div class="section-head">
+          <h2 class="section-title" id="t-summaryHeading">Smart Business Summary</h2>
+          <div class="controls-row">
+            <button class="btn btn-sm" onclick="toggleSummaryVisibility()" id="toggleSummaryBtn">Hide</button>
+            <button class="btn btn-sm" onclick="renderAll()">Regenerate</button>
+            <button class="btn btn-sm" onclick="copySummary()">Copy</button>
+          </div>
+        </div>
+        <div id="summaryBody">
+          <p id="summaryText" style="font-size:13.5px;margin-bottom:8px;"></p>
+          <div class="chip-row" id="confidenceChips"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-head">
+          <h2 class="section-title" id="t-aiHeading">VyaparSetu AI Assistant</h2>
+          <button class="btn btn-sm" onclick="startVoiceInput()" id="voiceBtn">🎤 Voice</button>
+        </div>
+        <div class="chip-row">
+          <button class="pill" onclick="askAi('Who owes the most?')">Who owes the most?</button>
+          <button class="pill" onclick="askAi('Low stock check')">Low stock check</button>
+          <button class="pill" onclick="askAi(&quot;Today's summary&quot;)">Today's summary</button>
+        </div>
+        <div class="chat-box" id="chatBox"></div>
+        <form class="form-row" style="margin-bottom:0;" onsubmit="handleAiSubmit(event)">
+          <input type="text" id="aiInput" placeholder="Ask about udhar, stock, or summary..." />
+          <button type="submit" class="btn btn-primary">Ask</button>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "vyaparsetu_state_v1";
+    let memoryFallback = null;
+
+    const DEFAULT_STATE = {
+      lang: "en",
+      theme: "light",
+      activeShopId: "ALL",
+      activeCompany: "ALL",
+      summaryVisible: true,
+      shops: [
+        { id: "shop_betel", name: "Betel Leaf Shop", type: "betel", customLogo: "" },
+        { id: "shop_kirana", name: "Sharma Kirana", type: "kirana", customLogo: "" },
+        { id: "shop_medical", name: "City Medical", type: "medical", customLogo: "" },
+        { id: "shop_bakery", name: "Fresh Bakery", type: "bakery", customLogo: "" }
+      ],
+      companies: [
+        "Rajnigandha / Pan Masala",
+        "HUL / ITC Groceries",
+        "Amul & Beverages"
+      ],
+      udhar: [
+        { id: "u1", shopId: "shop_kirana", company: "HUL / ITC Groceries", customer: "Ramesh Verma", amount: 850, paid: 250, note: "Atta, sugar & tea" },
+        { id: "u2", shopId: "shop_betel", company: "Rajnigandha / Pan Masala", customer: "Ankit Tiwari", amount: 320, paid: 0, note: "Paan & mint pack" },
+        { id: "u3", shopId: "shop_kirana", company: "Amul & Beverages", customer: "Pooja Gupta", amount: 540, paid: 540, note: "Milk & butter" }
+      ],
+      items: [
+        { id: "i1", shopId: "shop_kirana", company: "HUL / ITC Groceries", name: "Basmati Rice (5kg)", price: 420, qty: 3 },
+        { id: "i2", shopId: "shop_kirana", company: "Amul & Beverages", name: "Toned Milk Pouch", price: 28, qty: 18 },
+        { id: "i3", shopId: "shop_betel", company: "Rajnigandha / Pan Masala", name: "Meetha Paan Box", price: 150, qty: 2 }
+      ],
+      chat: [
+        { sender: "ai", text: "Namaste! Ask me about pending udhar, low stock items, or today's shop summary." }
+      ]
+    };
+
+    const I18N = {
+      en: {
+        brandTitle: "VyaparSetu",
+        brandSub: "Local Shop Credit, Stock & AI Khata Manager",
+        shopsHeading: "Shops & Businesses",
+        brandFilterHeading: "Supplier / Company Filter",
+        kpiGiven: "Total Given (Udhar)",
+        kpiCollected: "Total Collected",
+        kpiDue: "Net Outstanding",
+        udharHeading: "Customer Udhar Ledger",
+        stockHeading: "Shop Item Catalog",
+        summaryHeading: "Smart Business Summary",
+        aiHeading: "VyaparSetu AI Assistant",
+        addUdharBtn: "Add Udhar",
+        addItemBtn: "Add Item"
+      },
+      hi_en: {
+        brandTitle: "VyaparSetu",
+        brandSub: "Dukaan Udhar, Stock & Smart Khata Assistant",
+        shopsHeading: "Shops & Dukaanein",
+        brandFilterHeading: "Company / Brand Filter",
+        kpiGiven: "Total Udhar Diya",
+        kpiCollected: "Total Jama Hua",
+        kpiDue: "Baki Amount",
+        udharHeading: "Customer Udhar Khata",
+        stockHeading: "Shop Item Stock",
+        summaryHeading: "Smart Business Summary",
+        aiHeading: "VyaparSetu AI Assistant",
+        addUdharBtn: "Udhar Jodein",
+        addItemBtn: "Item Jodein"
+      },
+      hi: {
+        brandTitle: "व्यापारसेतु",
+        brandSub: "दुकान उधार, स्टॉक और स्मार्ट खाता सहायक",
+        shopsHeading: "दुकानें और व्यापार",
+        brandFilterHeading: "कंपनी / ब्रांड फ़िल्टर",
+        kpiGiven: "कुल दिया गया उधार",
+        kpiCollected: "कुल जमा राशि",
+        kpiDue: "बकाया राशि",
+        udharHeading: "ग्राहक उधार खाता",
+        stockHeading: "दुकान आइटम सूची",
+        summaryHeading: "स्मार्ट व्यापार सारांश",
+        aiHeading: "व्यापारसेतु एआई सहायक",
+        addUdharBtn: "उधार जोड़ें",
+        addItemBtn: "आइटम जोड़ें"
+      }
+    };
+
+    function cloneDefault() {
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function loadState() {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return Object.assign(cloneDefault(), parsed);
+        }
+      } catch (_) {}
+      return memoryFallback ? Object.assign(cloneDefault(), memoryFallback) : cloneDefault();
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      memoryFallback = JSON.parse(JSON.stringify(state));
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (_) {}
+    }
+
+    function formatINR(num) {
+      const n = Number(num) || 0;
+      return "₹" + n.toLocaleString("en-IN");
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function setLang(lang) {
+      state.lang = lang;
+      saveState();
+      renderAll();
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      saveState();
+      renderAll();
+    }
+
+    function getShopSvg(type) {
+      const palettes = {
+        betel: ["#16a34a", "#fef08a", "#14532d"],
+        kirana: ["#0f766e", "#ccfbf1", "#134e4a"],
+        medical: ["#0284c7", "#e0f2fe", "#0c4a6e"],
+        bakery: ["#d97706", "#fef3c7", "#78350f"]
+      };
+      const [main, soft, dark] = palettes[type] || palettes.kirana;
+      return `<svg viewBox="0 0 200 120" xmlns="http://www.w3.org/2000/svg">
+        <rect width="200" height="120" fill="${soft}" />
+        <rect x="20" y="36" width="160" height="64" rx="10" fill="#ffffff" stroke="${main}" stroke-width="3" />
+        <path d="M14 38 L32 18 L168 18 L186 38 Z" fill="${main}" />
+        <circle cx="62" cy="68" r="14" fill="${soft}" stroke="${dark}" stroke-width="2" />
+        <rect x="92" y="56" width="70" height="10" rx="4" fill="${main}" opacity="0.35" />
+        <rect x="92" y="74" width="48" height="8" rx="4" fill="${dark}" opacity="0.25" />
+      </svg>`;
+    }
+
+    function getFilteredUdhar() {
+      return state.udhar.filter(u => {
+        const shopOk = state.activeShopId === "ALL" || u.shopId === state.activeShopId;
+        const compOk = state.activeCompany === "ALL" || u.company === state.activeCompany;
+        return shopOk && compOk;
+      });
+    }
+
+    function getFilteredItems() {
+      return state.items.filter(item => {
+        const shopOk = state.activeShopId === "ALL" || item.shopId === state.activeShopId;
+        const compOk = state.activeCompany === "ALL" || item.company === state.activeCompany;
+        return shopOk && compOk;
+      });
+    }
+
+    function selectShop(id) {
+      state.activeShopId = id;
+      saveState();
+      renderAll();
+    }
+
+    function addShop() {
+      const name = prompt("Enter new shop / business name:");
+      if (!name || !name.trim()) return;
+      const id = "shop_" + Date.now();
+      state.shops.push({ id, name: name.trim(), type: "kirana", customLogo: "" });
+      state.activeShopId = id;
+      saveState();
+      renderAll();
+    }
+
+    function renameActiveShop() {
+      if (state.activeShopId === "ALL") return;
+      const shop = state.shops.find(s => s.id === state.activeShopId);
+      if (!shop) return;
+      const next = prompt("Rename shop:", shop.name);
+      if (!next || !next.trim()) return;
+      shop.name = next.trim();
+      saveState();
+      renderAll();
+    }
+
+    function deleteActiveShop() {
+      if (state.activeShopId === "ALL") return;
+      const idx = state.shops.findIndex(s => s.id === state.activeShopId);
+      if (idx === -1) return;
+      const removedId = state.shops[idx].id;
+      state.shops.splice(idx, 1);
+      state.udhar = state.udhar.filter(u => u.shopId !== removedId);
+      state.items = state.items.filter(i => i.shopId !== removedId);
+      state.activeShopId = "ALL";
+      saveState();
+      renderAll();
+    }
+
+    function uploadShopLogo(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (state.activeShopId === "ALL") {
+          state.allLogo = reader.result;
+        } else {
+          const shop = state.shops.find(s => s.id === state.activeShopId);
+          if (shop) shop.customLogo = reader.result;
+        }
+        saveState();
+        renderAll();
+      };
+      reader.readAsDataURL(file);
+      event.target.value = "";
+    }
+
+    function setShopLogoUrl() {
+      const url = prompt("Paste image URL for shop banner/logo:");
+      if (!url || !url.trim()) return;
+      if (state.activeShopId === "ALL") {
+        state.allLogo = url.trim();
+      } else {
+        const shop = state.shops.find(s => s.id === state.activeShopId);
+        if (shop) shop.customLogo = url.trim();
+      }
+      saveState();
+      renderAll();
+    }
+
+    function resetShopLogo() {
+      if (state.activeShopId === "ALL") {
+        state.allLogo = "";
+      } else {
+        const shop = state.shops.find(s => s.id === state.activeShopId);
+        if (shop) shop.customLogo = "";
+      }
+      saveState();
+      renderAll();
+    }
+
+    function selectCompany(comp) {
+      state.activeCompany = comp;
+      saveState();
+      renderAll();
+    }
+
+    function addCompany() {
+      const name = prompt("Enter supplier / company name:");
+      if (!name || !name.trim()) return;
+      const clean = name.trim();
+      if (!state.companies.includes(clean)) {
+        state.companies.push(clean);
+      }
+      state.activeCompany = clean;
+      saveState();
+      renderAll();
+    }
+
+    function renameActiveCompany() {
+      if (state.activeCompany === "ALL") return;
+      const oldName = state.activeCompany;
+      const next = prompt("Rename company:", oldName);
+      if (!next || !next.trim()) return;
+      const clean = next.trim();
+      state.companies = state.companies.map(c => (c === oldName ? clean : c));
+      state.udhar.forEach(u => { if (u.company === oldName) u.company = clean; });
+      state.items.forEach(i => { if (i.company === oldName) i.company = clean; });
+      state.activeCompany = clean;
+      saveState();
+      renderAll();
+    }
+
+    function deleteActiveCompany() {
+      if (state.activeCompany === "ALL") return;
+      const target = state.activeCompany;
+      if (!confirm(`Delete company "${target}" and its udhar/items?`)) return;
+      state.companies = state.companies.filter(c => c !== target);
+      state.udhar = state.udhar.filter(u => u.company !== target);
+      state.items = state.items.filter(i => i.company !== target);
+      state.activeCompany = "ALL";
+      saveState();
+      renderAll();
+    }
+
+    function handleAddUdhar(e) {
+      e.preventDefault();
+      const nameEl = document.getElementById("custName");
+      const amtEl = document.getElementById("custAmount");
+      const noteEl = document.getElementById("custNote");
+
+      const customer = nameEl.value.trim();
+      const amount = Number(amtEl.value);
+      const note = noteEl.value.trim() || "General khata";
+      if (!customer || !(amount > 0)) return;
+
+      const targetShopId = state.activeShopId === "ALL"
+        ? (state.shops[0] ? state.shops[0].id : "shop_kirana")
+        : state.activeShopId;
+
+      const targetCompany = state.activeCompany === "ALL"
+        ? (state.companies[0] || "General")
+        : state.activeCompany;
+
+      state.udhar.unshift({
+        id: "u_" + Date.now(),
+        shopId: targetShopId,
+        company: targetCompany,
+        customer,
+        amount,
+        paid: 0,
+        note
+      });
+
+      nameEl.value = "";
+      amtEl.value = "";
+      noteEl.value = "";
+      saveState();
+      renderAll();
+    }
+
+    function settleUdhar(id) {
+      const entry = state.udhar.find(u => u.id === id);
+      if (!entry) return;
+      const due = Math.max(0, entry.amount - entry.paid);
+      if (due <= 0) return;
+      const raw = prompt(`Pending for ${entry.customer}: ${formatINR(due)}. Enter amount to settle (or full amount):`, String(due));
+      if (raw === null) return;
+      const val = Number(raw);
+      if (!(val > 0)) return;
+      entry.paid = Math.min(entry.amount, entry.paid + val);
+      saveState();
+      renderAll();
+    }
+
+    function deleteUdhar(id) {
+      state.udhar = state.udhar.filter(u => u.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    function handleAddItem(e) {
+      e.preventDefault();
+      const nameEl = document.getElementById("itemName");
+      const priceEl = document.getElementById("itemPrice");
+      const qtyEl = document.getElementById("itemQty");
+
+      const name = nameEl.value.trim();
+      const price = Number(priceEl.value);
+      const qty = Math.max(0, parseInt(qtyEl.value, 10) || 0);
+      if (!name) return;
+
+      const targetShopId = state.activeShopId === "ALL"
+        ? (state.shops[0] ? state.shops[0].id : "shop_kirana")
+        : state.activeShopId;
+
+      const targetCompany = state.activeCompany === "ALL"
+        ? (state.companies[0] || "General")
+        : state.activeCompany;
+
+      state.items.unshift({
+        id: "i_" + Date.now(),
+        shopId: targetShopId,
+        company: targetCompany,
+        name,
+        price: Math.max(0, price || 0),
+        qty
+      });
+
+      nameEl.value = "";
+      priceEl.value = "";
+      qtyEl.value = "";
+      saveState();
+      renderAll();
+    }
+
+    function adjustStock(id, delta) {
+      const item = state.items.find(i => i.id === id);
+      if (!item) return;
+      item.qty = Math.max(0, (Number(item.qty) || 0) + delta);
+      saveState();
+      renderAll();
+    }
+
+    function deleteItem(id) {
+      state.items = state.items.filter(i => i.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    function toggleSummaryVisibility() {
+      state.summaryVisible = !state.summaryVisible;
+      saveState();
+      renderAll();
+    }
+
+    function copySummary() {
+      const text = document.getElementById("summaryText").textContent || "";
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => alert("Summary copied!")).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      const copied = document.execCommand("copy");
+      textarea.remove();
+      alert(copied ? "Summary copied!" : "Could not copy summary.");
+    }
+
+    function buildAiReply(query) {
+      const q = query.toLowerCase();
+      const udharRows = getFilteredUdhar();
+      const itemRows = getFilteredItems();
+
+      if (q.includes("owe") || q.includes("udhar") || q.includes("baki") || q.includes("उधार")) {
+        const pending = udharRows
+          .map(u => ({ ...u, due: Math.max(0, u.amount - u.paid) }))
+          .filter(u => u.due > 0)
+          .sort((a, b) => b.due - a.due);
+        if (!pending.length) return "No pending udhar found for the current filter.";
+        return `Top pending: ${pending[0].customer} owes ${formatINR(pending[0].due)} (${pending[0].note}). Total pending entries: ${pending.length}.`;
+      }
+
+      if (q.includes("stock") || q.includes("low") || q.includes("स्टॉक")) {
+        const low = itemRows.filter(i => i.qty <= 3);
+        if (!low.length) return "All tracked items have healthy stock (greater than 3 units).";
+        return `Low stock items (3 or less): ${low.map(i => `${i.name} (${i.qty})`).join(", ")}.`;
+      }
+
+      const given = udharRows.reduce((s, u) => s + (Number(u.amount) || 0), 0);
+      const collected = udharRows.reduce((s, u) => s + (Number(u.paid) || 0), 0);
+      const due = Math.max(0, given - collected);
+      return `Summary -> Given: ${formatINR(given)}, Collected: ${formatINR(collected)}, Pending: ${formatINR(due)}, Items: ${itemRows.length}.`;
+    }
+
+    function askAi(text) {
+      const clean = (text || "").trim();
+      if (!clean) return;
+      state.chat.push({ sender: "user", text: clean });
+      state.chat.push({ sender: "ai", text: buildAiReply(clean) });
+      saveState();
+      renderAll();
+    }
+
+    function handleAiSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById("aiInput");
+      const val = input.value.trim();
+      if (!val) return;
+      input.value = "";
+      askAi(val);
+    }
+
+    function startVoiceInput() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        alert("Voice speech input is not supported in this browser; please type your query.");
+        return;
+      }
+      const rec = new SpeechRec();
+      rec.lang = state.lang === "hi" ? "hi-IN" : "en-IN";
+      rec.onresult = (ev) => {
+        const transcript = ev.results?.[0]?.[0]?.transcript || "";
+        if (transcript) askAi(transcript);
+      };
+      rec.start();
+    }
+
+    function exportJson() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "vyaparsetu-backup.json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 0);
+    }
+
+    function importJson(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || "{}"));
+          state = Object.assign(cloneDefault(), parsed);
+          saveState();
+          renderAll();
+        } catch (_) {
+          alert("Invalid JSON file.");
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    }
+
+    function resetAllData() {
+      if (!confirm("Reset all VyaparSetu sample data?")) return;
+      state = cloneDefault();
+      memoryFallback = null;
+      try {
+        window.localStorage.removeItem(STORAGE_KEY);
+      } catch (_) {}
+      renderAll();
+    }
+
+    function renderAll() {
+      document.documentElement.setAttribute("data-theme", state.theme);
+      document.getElementById("themeBtn").textContent = state.theme === "dark" ? "Light" : "Dark";
+
+      document.querySelectorAll(".seg-btn[data-lang]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.lang === state.lang);
+      });
+
+      const dict = I18N[state.lang] || I18N.en;
+      Object.entries(dict).forEach(([k, v]) => {
+        const el = document.getElementById("t-" + k);
+        if (el) el.textContent = v;
+      });
+
+      const shopPills = document.getElementById("shopPills");
+      shopPills.innerHTML = "";
+      const allShopBtn = document.createElement("button");
+      allShopBtn.className = "pill" + (state.activeShopId === "ALL" ? " active" : "");
+      allShopBtn.textContent = "All Shops";
+      allShopBtn.onclick = () => selectShop("ALL");
+      shopPills.appendChild(allShopBtn);
+
+      state.shops.forEach(s => {
+        const btn = document.createElement("button");
+        btn.className = "pill" + (state.activeShopId === s.id ? " active" : "");
+        btn.textContent = s.name;
+        btn.onclick = () => selectShop(s.id);
+        shopPills.appendChild(btn);
+      });
+
+      const isAllShop = state.activeShopId === "ALL";
+      document.getElementById("renameShopBtn").disabled = isAllShop;
+      document.getElementById("deleteShopBtn").disabled = isAllShop;
+
+      const activeShop = state.shops.find(s => s.id === state.activeShopId);
+      document.getElementById("activeShopTitle").textContent = isAllShop ? "All Shops" : (activeShop ? activeShop.name : "Shop");
+      document.getElementById("activeShopMeta").textContent = isAllShop
+        ? `Consolidated view across ${state.shops.length} shop(s)`
+        : `Active shop • Brand filter: ${state.activeCompany}`;
+
+      const customLogo = isAllShop ? (state.allLogo || "") : (activeShop ? activeShop.customLogo : "");
+      const bannerVisual = document.getElementById("shopBannerVisual");
+      bannerVisual.innerHTML = customLogo
+        ? `<img src="${escapeHtml(customLogo)}" alt="Shop visual" />`
+        : getShopSvg(activeShop ? activeShop.type : "kirana");
+
+      const compPills = document.getElementById("companyPills");
+      compPills.innerHTML = "";
+      const allCompBtn = document.createElement("button");
+      allCompBtn.className = "pill" + (state.activeCompany === "ALL" ? " active" : "");
+      allCompBtn.textContent = "All Companies";
+      allCompBtn.onclick = () => selectCompany("ALL");
+      compPills.appendChild(allCompBtn);
+
+      state.companies.forEach(comp => {
+        const btn = document.createElement("button");
+        btn.className = "pill" + (state.activeCompany === comp ? " active" : "");
+        btn.textContent = comp;
+        btn.onclick = () => selectCompany(comp);
+        compPills.appendChild(btn);
+      });
+
+      const isAllComp = state.activeCompany === "ALL";
+      document.getElementById("renameCompanyBtn").disabled = isAllComp;
+      document.getElementById("deleteCompanyBtn").disabled = isAllComp;
+
+      const udharRows = getFilteredUdhar();
+      const itemRows = getFilteredItems();
+
+      const totalGiven = udharRows.reduce((sum, u) => sum + (Number(u.amount) || 0), 0);
+      const totalCollected = udharRows.reduce((sum, u) => sum + (Number(u.paid) || 0), 0);
+      const netDue = Math.max(0, totalGiven - totalCollected);
+
+      document.getElementById("kpiGiven").textContent = formatINR(totalGiven);
+      document.getElementById("kpiCollected").textContent = formatINR(totalCollected);
+      document.getElementById("kpiDue").textContent = formatINR(netDue);
+
+      const udharList = document.getElementById("udharList");
+      udharList.innerHTML = "";
+      if (!udharRows.length) {
+        udharList.innerHTML = `<p class="muted">No udhar entries for this filter.</p>`;
+      } else {
+        udharRows.forEach(u => {
+          const due = Math.max(0, (Number(u.amount) || 0) - (Number(u.paid) || 0));
+          const settled = due === 0;
+          const div = document.createElement("div");
+          div.className = "list-item";
+          div.innerHTML = `
+            <div>
+              <strong>${escapeHtml(u.customer)}</strong>
+              <span class="badge ${settled ? "badge-paid" : "badge-due"}">${settled ? "Settled" : `Due ${formatINR(due)}`}</span>
+              <div class="muted">${escapeHtml(u.note)} • ${escapeHtml(u.company)} (Total ${formatINR(u.amount)}, Paid ${formatINR(u.paid)})</div>
+            </div>
+            <div class="controls-row">
+              ${!settled ? `<button class="btn btn-sm btn-primary" onclick="settleUdhar(${escapeHtml(JSON.stringify(u.id))})">Settle ₹</button>` : ""}
+              <button class="btn btn-sm btn-danger" onclick="deleteUdhar(${escapeHtml(JSON.stringify(u.id))})">Delete</button>
+            </div>
+          `;
+          udharList.appendChild(div);
+        });
+      }
+
+      const itemList = document.getElementById("itemList");
+      itemList.innerHTML = "";
+      if (!itemRows.length) {
+        itemList.innerHTML = `<p class="muted">No items found for this filter.</p>`;
+      } else {
+        itemRows.forEach(item => {
+          const isLow = (Number(item.qty) || 0) <= 3;
+          const div = document.createElement("div");
+          div.className = "list-item";
+          div.innerHTML = `
+            <div>
+              <strong>${escapeHtml(item.name)}</strong>
+              ${isLow ? `<span class="badge badge-low">Low Stock</span>` : ""}
+              <div class="muted">${formatINR(item.price)} • Qty: <strong>${item.qty}</strong> • ${escapeHtml(item.company)}</div>
+            </div>
+            <div class="controls-row">
+              <button class="btn btn-sm" onclick="adjustStock(${escapeHtml(JSON.stringify(item.id))}, -1)">-1</button>
+              <button class="btn btn-sm" onclick="adjustStock(${escapeHtml(JSON.stringify(item.id))}, 1)">+1</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteItem(${escapeHtml(JSON.stringify(item.id))})">Delete</button>
+            </div>
+          `;
+          itemList.appendChild(div);
+        });
+      }
+
+      const summaryBody = document.getElementById("summaryBody");
+      summaryBody.classList.toggle("hidden", !state.summaryVisible);
+      document.getElementById("toggleSummaryBtn").textContent = state.summaryVisible ? "Hide" : "Show";
+
+      const lowCount = itemRows.filter(i => (Number(i.qty) || 0) <= 3).length;
+      const topPending = udharRows
+        .map(u => ({ ...u, due: Math.max(0, (Number(u.amount) || 0) - (Number(u.paid) || 0)) }))
+        .sort((a, b) => b.due - a.due)[0];
+
+      document.getElementById("summaryText").textContent =
+        `Scope: ${isAllShop ? "All Shops" : (activeShop ? activeShop.name : "")} (${state.activeCompany}). ` +
+        `Given ${formatINR(totalGiven)}, Collected ${formatINR(totalCollected)}, Outstanding ${formatINR(netDue)}. ` +
+        (topPending && topPending.due > 0 ? `Top due: ${topPending.customer} (${formatINR(topPending.due)}). ` : "No pending dues. ") +
+        `Low-stock items: ${lowCount}.`;
+
+      const basePts = 40;
+      const txnPts = Math.min(25, udharRows.length * 5);
+      const itemPts = Math.min(20, itemRows.length * 4);
+      const notePts = Math.min(15, udharRows.filter(u => u.note && u.note.trim().length > 2).length * 5);
+      const totalConf = Math.min(100, basePts + txnPts + itemPts + notePts);
+
+      document.getElementById("confidenceChips").innerHTML = `
+        <span class="pill active">Confidence: ${totalConf}%</span>
+        <span class="pill">Base +${basePts}</span>
+        <span class="pill">Txns +${txnPts}</span>
+        <span class="pill">Items +${itemPts}</span>
+        <span class="pill">Notes +${notePts}</span>
+      `;
+
+      const chatBox = document.getElementById("chatBox");
+      chatBox.innerHTML = "";
+      state.chat.forEach(m => {
+        const bubble = document.createElement("div");
+        bubble.className = "msg " + (m.sender === "user" ? "msg-user" : "msg-ai");
+        bubble.textContent = m.text;
+        chatBox.appendChild(bubble);
+      });
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
